@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แผนที่จังหวัด: พื้นที่สาธารณประโยชน์</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#F6F1E4;--ink:#26324D;--card:#FFFFFF;--line:#26324D;--muted:#4A5672;--field:#FFFFFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171C2B;--ink:#EDE8DA;--card:#222A3F;--line:#EDE8DA;--muted:#AEB6C9;--field:#171C2B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',sans-serif;font-size:16px}
+header{padding:20px 24px 8px}
+h1{margin:0;font-size:28px}
+header p{margin:4px 0 0;color:var(--muted)}
+main{display:flex;gap:24px;padding:12px 24px 32px;align-items:flex-start;flex-wrap:wrap}
+.mapwrap{flex:1 1 640px;min-width:0;overflow-x:auto}
+#map{display:grid;grid-template-columns:repeat(12,minmax(54px,1fr));grid-auto-rows:46px;gap:3px;min-width:680px;max-width:900px}
+#map button{border:2px solid transparent;border-radius:8px;font:600 11px/1.15 'Sarabun',sans-serif;color:#26324D;padding:2px;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
+#map button:hover{border-color:#26324D}
+#map button[aria-pressed="true"]{border:3px solid var(--line);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+aside{flex:1 1 340px;max-width:460px;position:sticky;top:12px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:18px}
+aside h2{margin:0;font-size:24px}
+.reg{color:var(--muted);margin:0 0 12px}
+.sec{border-top:1px solid var(--muted);padding:10px 0}
+.sec h3{margin:0 0 6px;font-size:16px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+input,textarea{width:100%;border:1.5px solid var(--muted);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;background:var(--field);color:var(--ink)}
+textarea{resize:vertical;min-height:40px}
+.go{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.empty{font-size:14px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.mock{background:#F3E7C9;color:#26324D;border:2px dashed #8A5A2B;border-radius:10px;padding:6px 10px;margin:8px 24px 0;font-size:14px;font-weight:600}
+.ctl{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
+select{font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--muted);background:var(--field);color:var(--ink)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}
+.kv b{font-weight:600}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;border:1.5px solid var(--line);margin:6px 0}
+.bar i{display:block;height:100%}
+.lu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.lu span{display:inline-flex;align-items:center;gap:4px}.lu u{width:10px;height:10px;border-radius:2px;border:1px solid var(--line);display:inline-block}
+.src{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>แผนที่จังหวัดของประเทศไทย</h1>
+<p>กดเลือกจังหวัดเพื่อดูข้อมูล 4 ด้าน: ขอบเขตกายภาพ, % การใช้ประโยชน์ในพื้นที่, พื้นที่สาธารณประโยชน์ และรายงานการบุกรุกพื้นที่</p>
+</header>
+<div class="mock">ข้อมูลทั้งหมดในหน้านี้เป็นข้อมูลจำลอง (Mockup) เพื่อแสดงรูปแบบการใช้งานเท่านั้น ไม่ใช่ข้อมูลจริง ห้ามนำไปอ้างอิง</div>
+<main>
+<div class="mapwrap">
+<div class="ctl"><label for="mode" style="margin:0">ระบายสีตาม:</label><select id="mode"><option value="reg">ภาค</option><option value="enc">จำนวนรายงานการบุกรุก (จำลอง)</option></select></div>
+<div class="legend" id="legend"></div>
+<div id="map" role="group" aria-label="แผนที่จังหวัดแบบกริด จัดวางตามตำแหน่งโดยประมาณ"></div>
+<p class="hint">แผนที่เป็นแบบกริด 77 จังหวัด จัดวางตามตำแหน่งโดยประมาณ ไม่ใช่ขอบเขตจริงตามมาตราส่วน</p>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<script>
+var REG={"เหนือ":"#B9D5C4","ตะวันออกเฉียงเหนือ":"#E8D6A0","กลาง":"#E6BFC6","ตะวันตก":"#C9C0E0","ตะวันออก":"#A9CBE0","ใต้":"#F0C9A8"};
+var P={"เหนือ":[["เชียงราย",4,0],["เชียงใหม่",2,1],["พะเยา",4,1],["น่าน",5,1],["แม่ฮ่องสอน",1,2],["ลำพูน",2,2],["ลำปาง",3,2],["แพร่",4,2],["อุตรดิตถ์",4,3]],
+"ตะวันออกเฉียงเหนือ":[["เลย",7,3],["หนองคาย",8,3],["บึงกาฬ",9,3],["หนองบัวลำภู",7,4],["อุดรธานี",8,4],["สกลนคร",9,4],["นครพนม",10,4],["ขอนแก่น",8,5],["กาฬสินธุ์",9,5],["มุกดาหาร",10,5],["มหาสารคาม",8,6],["ร้อยเอ็ด",9,6],["ยโสธร",10,6],["อำนาจเจริญ",11,6],["ชัยภูมิ",7,7],["บุรีรัมย์",8,7],["สุรินทร์",9,7],["ศรีสะเกษ",10,7],["อุบลราชธานี",11,7],["นครราชสีมา",8,8]],
+"กลาง":[["สุโขทัย",3,3],["พิษณุโลก",5,3],["กำแพงเพชร",3,4],["พิจิตร",4,4],["เพชรบูรณ์",6,4],["อุทัยธานี",3,5],["นครสวรรค์",4,5],["ลพบุรี",5,5],["ชัยนาท",3,6],["สิงห์บุรี",4,6],["อ่างทอง",5,6],["สระบุรี",6,6],["สุพรรณบุรี",3,7],["นครปฐม",4,7],["พระนครศรีอยุธยา",5,7],["นครนายก",6,7],["นนทบุรี",4,8],["ปทุมธานี",5,8],["สมุทรสงคราม",3,8],["สมุทรสาคร",3,9],["กรุงเทพมหานคร",4,9],["สมุทรปราการ",5,9]],
+"ตะวันตก":[["ตาก",2,3],["กาญจนบุรี",2,6],["ราชบุรี",2,7],["เพชรบุรี",2,8],["ประจวบคีรีขันธ์",2,9]],
+"ตะวันออก":[["ปราจีนบุรี",7,8],["ฉะเชิงเทรา",6,9],["สระแก้ว",7,9],["ชลบุรี",6,10],["ระยอง",7,10],["จันทบุรี",8,10],["ตราด",9,10]],
+"ใต้":[["ชุมพร",2,10],["ระนอง",1,11],["สุราษฎร์ธานี",2,11],["พังงา",1,12],["กระบี่",2,12],["นครศรีธรรมราช",3,12],["ภูเก็ต",1,13],["ตรัง",2,13],["พัทลุง",3,13],["สตูล",2,14],["สงขลา",3,14],["ปัตตานี",4,14],["ยะลา",3,15],["นราธิวาส",4,15]]};
+var SRC={phys:["สำนักงานพัฒนาเทคโนโลยีอวกาศและภูมิสารสนเทศ (GISTDA)","https://www.gistda.or.th/"],land:["กรมพัฒนาที่ดิน","https://www.ldd.go.th/"],pub:["กรมธนารักษ์","https://www.treasury.go.th/"],enc:["กรมที่ดิน","https://www.dol.go.th/"]};
+// ใส่ลิงก์เฉพาะจังหวัดได้ที่นี่ เช่น DATA["เชียงใหม่"]={phys:"https://...",land:"https://...",pub:"https://...",enc:"https://..."}
+var DATA={};
+var METRO=["กรุงเทพมหานคร","นนทบุรี","สมุทรปราการ","ปทุมธานี","ภูเก็ต"];
+var FOREST={"เหนือ":38,"ตะวันตก":38,"ตะวันออก":20,"ใต้":20,"ตะวันออกเฉียงเหนือ":8,"กลาง":6};
+function rng(n){var h=2166136261;for(var i=0;i<n.length;i++){h^=n.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h+=0x6D2B79F5;var t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+var M={},maxEnc=1;
+Object.keys(P).forEach(function(r){P[r].forEach(function(p){var n=p[0],R=rng(n),m=METRO.indexOf(n)>=0;
+var area=Math.round(1500+R()*9000),amp=Math.round(5+R()*20);
+var urban=m?30+Math.round(R()*30):3+Math.round(R()*9),forest=m?3+Math.round(R()*5):FOREST[r]+Math.round(R()*16),water=2+Math.round(R()*7),other=3+Math.round(R()*5);
+var agri=100-urban-forest-water-other;if(agri<5){forest+=agri-5;agri=5}
+var plots=Math.round(150+R()*1800),pa=Math.round(plots*(20+R()*60)),clear=30+Math.round(R()*60);
+var rep=Math.round(2+R()*60),ea=Math.round(rep*(3+R()*20)),done=20+Math.round(R()*60);
+M[n]={area:area,amp:amp,lu:[["เกษตรกรรม",agri,"#E8D498"],["ป่าไม้",forest,"#A9D4C1"],["ชุมชนและสิ่งปลูกสร้าง",urban,"#E5B5BE"],["แหล่งน้ำ",water,"#A9CBE0"],["อื่น ๆ",other,"#C4B8E0"]],plots:plots,pa:pa,clear:clear,rep:rep,ea:ea,done:done};if(rep>maxEnc)maxEnc=rep}) });
+var map=document.getElementById("map"),panel=document.getElementById("panel"),sel=null,btns=[];
+var lg=document.getElementById("legend"),mode=document.getElementById("mode");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function fmt(n){return n.toLocaleString("th-TH")}
+function mix(t){var a=[243,231,201],b=[217,160,127];return "rgb("+a.map(function(v,i){return Math.round(v+(b[i]-v)*t)}).join(",")+")"}
+function paint(){lg.textContent="";
+if(mode.value==="reg"){Object.keys(REG).forEach(function(r){var s=el("span"),i=el("i");i.style.background=REG[r];s.appendChild(i);s.appendChild(document.createTextNode("ภาค"+r));lg.appendChild(s)});btns.forEach(function(b){b.style.background=REG[b.dataset.r]})}
+else{[0,.5,1].forEach(function(t){var s=el("span"),i=el("i");i.style.background=mix(t);s.appendChild(i);s.appendChild(document.createTextNode(t===0?"น้อย":t===1?"มาก (สูงสุด "+maxEnc+" รายงาน)":"ปานกลาง"));lg.appendChild(s)});btns.forEach(function(b){b.style.background=mix(M[b.dataset.n].rep/maxEnc)})}}
+Object.keys(P).forEach(function(r){P[r].forEach(function(p){var b=el("button","",p[0]);b.type="button";b.dataset.r=r;b.dataset.n=p[0];b.style.gridColumn=p[1]+1;b.style.gridRow=p[2]+1;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){choose(p[0],r,b)});map.appendChild(b);btns.push(b)})});
+mode.addEventListener("change",paint);paint();
+function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChild(el("b","",b));return d}
+function src(n,k){var d=(DATA[n]&&DATA[n][k]),u=d||SRC[k][1],w=el("div","src"),a=el("a","go",d?"เปิดลิงก์ข้อมูลของจังหวัด":"แหล่งข้อมูล: "+SRC[k][0]);a.href=u;a.target="_blank";a.rel="noopener noreferrer";w.appendChild(a);if(!d)w.appendChild(el("div","empty","ลิงก์ไปหน้าแรกของหน่วยงาน ไม่ใช่ลิงก์เฉพาะจังหวัด"));return w}
+function sec(t){var w=el("div","sec");w.appendChild(el("h3","",t));return w}
+function intro(){panel.textContent="";panel.appendChild(el("h2","","เลือกจังหวัด"));panel.appendChild(el("p","reg","กดที่จังหวัดในแผนที่เพื่อดูข้อมูลจำลองรายจังหวัด"))}
+function choose(n,r,btn){if(sel)sel.setAttribute("aria-pressed","false");sel=btn;btn.setAttribute("aria-pressed","true");var d=M[n];
+panel.textContent="";panel.appendChild(el("h2","",n));panel.appendChild(el("p","reg","ภาค"+r+" (ข้อมูลจำลอง)"));
+var s=sec("ขอบเขตกายภาพ");s.appendChild(kv("พื้นที่รวม",fmt(d.area)+" ตร.กม."));s.appendChild(kv("จำนวนอำเภอ",d.amp+" อำเภอ"));s.appendChild(src(n,"phys"));panel.appendChild(s);
+s=sec("% การใช้ประโยชน์ในพื้นที่");var bar=el("div","bar"),lu=el("div","lu");d.lu.forEach(function(x){var i=el("i");i.style.width=x[1]+"%";i.style.background=x[2];bar.appendChild(i);var sp=el("span"),u=el("u");u.style.background=x[2];sp.appendChild(u);sp.appendChild(document.createTextNode(x[0]+" "+x[1]+"%"));lu.appendChild(sp)});s.appendChild(bar);s.appendChild(lu);s.appendChild(src(n,"land"));panel.appendChild(s);
+s=sec("พื้นที่สาธารณประโยชน์");s.appendChild(kv("จำนวนแปลง",fmt(d.plots)+" แปลง"));s.appendChild(kv("เนื้อที่รวม",fmt(d.pa)+" ไร่"));s.appendChild(kv("มีแนวเขตชัดเจน",d.clear+"%"));s.appendChild(src(n,"pub"));panel.appendChild(s);
+s=sec("รายงานการบุกรุกพื้นที่");s.appendChild(kv("จำนวนรายงาน",fmt(d.rep)+" เรื่อง"));s.appendChild(kv("พื้นที่ถูกบุกรุก",fmt(d.ea)+" ไร่"));s.appendChild(kv("แก้ไขแล้ว",d.done+"%"));s.appendChild(src(n,"enc"));panel.appendChild(s);
+panel.appendChild(el("p","hint","ตัวเลขทั้งหมดสร้างขึ้นเพื่อเป็นต้นแบบ (Mockup) ยังไม่ใช่ข้อมูลจริง"))}
+intro();
+</script>
+</body>
+</html>
